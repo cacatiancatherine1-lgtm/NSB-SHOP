@@ -1,1 +1,10 @@
-
+name: QuickBuy
+version: 1.0.0
+main: com.donut.quickbuy.QuickBuyPlugin
+api-version: '1.21'
+depend: [Vault]
+commands:
+  quickbuy:
+    description: Opens the Quick Buy shop GUI
+    aliases: [qb, shop]
+    
