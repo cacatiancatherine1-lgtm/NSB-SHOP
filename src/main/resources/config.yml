@@ -1,26 +1,626 @@
-items:
-  ACACIA_BOAT:
-    name: "&fAcacia Boat"
-    price: 80000
-    max-per-purchase: 1
-  OBSIDIAN:
-    name: "&fObsidian"
-    price: 1500
-    max-per-purchase: 64
-  TOTEM_OF_UNDYING:
-    name: "&eTotem of Undying"
-    price: 50000
-    max-per-purchase: 1
-  GOLDEN_APPLE:
-    name: "&bGolden Apple"
-    price: 5000
-    max-per-purchase: 64
-  ENDER_PEARL:
-    name: "&3Ender Pearl"
-    price: 500
-    max-per-purchase: 16
-  EXPERIENCE_BOTTLE:
-    name: "&aBottle o' Enchanting"
-    price: 1000
-    max-per-purchase: 64
 
+# ==================================================
+# NSB-SHOP | QUICK BUY
+# Minecraft Java 1.21+
+# ==================================================
+
+SETTINGS:
+  DROP-ITEMS-IF-FULL: true
+  BUY-ENABLED: true
+  SELL-ENABLED: false
+  JAVA-ONLY: true
+  DEFAULT-PRICE: 75
+  DEFAULT-MAX-QUANTITY: 64
+
+CATEGORIES:
+  MENU-TITLE: "&8Quick Shop"
+  MENU-SIZE: 27
+  ORDER:
+    - BUILDING
+    - COLORED
+    - REDSTONE
+    - FOOD
+    - NETHER
+    - END
+    - GEAR
+
+  BUILDING:
+    ENABLED: true
+    OPEN-MENU: BUILDING-MENU
+    MATERIAL: BRICKS
+    DISPLAY-NAME: "&eBuilding Blocks"
+    SLOT: 10
+
+  COLORED:
+    ENABLED: true
+    OPEN-MENU: COLORED-MENU
+    MATERIAL: BLUE_CONCRETE
+    DISPLAY-NAME: "&bColored Blocks"
+    SLOT: 11
+
+  REDSTONE:
+    ENABLED: true
+    OPEN-MENU: REDSTONE-MENU
+    MATERIAL: REDSTONE
+    DISPLAY-NAME: "&cRedstone"
+    SLOT: 12
+
+  FOOD:
+    ENABLED: true
+    OPEN-MENU: FOOD-MENU
+    MATERIAL: COOKED_BEEF
+    DISPLAY-NAME: "&6Food"
+    SLOT: 13
+
+  NETHER:
+    ENABLED: true
+    OPEN-MENU: NETHER-MENU
+    MATERIAL: NETHERRACK
+    DISPLAY-NAME: "&cNether"
+    SLOT: 14
+
+  END:
+    ENABLED: true
+    OPEN-MENU: END-MENU
+    MATERIAL: END_STONE
+    DISPLAY-NAME: "&5End"
+    SLOT: 15
+
+  GEAR:
+    ENABLED: true
+    OPEN-MENU: GEAR-MENU
+    MATERIAL: TOTEM_OF_UNDYING
+    DISPLAY-NAME: "&dPvP & Gear"
+    SLOT: 16
+
+BACK-BUTTON:
+  MATERIAL: RED_STAINED_GLASS_PANE
+  DISPLAY-NAME: "&cBack"
+
+# ==================================================
+# EXCLUDED ITEMS
+# ==================================================
+
+BLOCKLIST:
+  - ENCHANTED_GOLDEN_APPLE
+  - IRON_BLOCK
+  - GOLD_BLOCK
+  - REDSTONE_BLOCK
+  - EMERALD_BLOCK
+  - DIAMOND_BLOCK
+  - NETHERITE_BLOCK
+  - NETHERITE_INGOT
+  - NETHERITE_SCRAP
+  - ANCIENT_DEBRIS
+  - BEDROCK
+  - BARRIER
+  - COMMAND_BLOCK
+  - CHAIN_COMMAND_BLOCK
+  - REPEATING_COMMAND_BLOCK
+  - SPAWNER
+  - TRIAL_SPAWNER
+  - VAULT
+  - END_PORTAL_FRAME
+  - END_PORTAL
+  - END_GATEWAY
+  - DRAGON_EGG
+  - ELYTRA
+  - HEAVY_CORE
+  - MACE
+  - DEBUG_STICK
+  - KNOWLEDGE_BOOK
+
+# ==================================================
+# BUILDING BLOCKS
+# ==================================================
+
+BUILDING-MENU:
+  TITLE: "&8Building Blocks"
+  SIZE: 54
+  CURRENCY: MONEY
+  ITEMS:
+    STONE:
+      MATERIAL: STONE
+      DISPLAY-NAME: "&fStone"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
+
+    COBBLESTONE:
+      MATERIAL: COBBLESTONE
+      DISPLAY-NAME: "&fCobblestone"
+      SLOT: 11
+      PRICE-PER-UNIT: 75
+
+    DEEPSLATE:
+      MATERIAL: DEEPSLATE
+      DISPLAY-NAME: "&fDeepslate"
+      SLOT: 12
+      PRICE-PER-UNIT: 75
+
+    STONE_BRICKS:
+      MATERIAL: STONE_BRICKS
+      DISPLAY-NAME: "&fStone Bricks"
+      SLOT: 13
+      PRICE-PER-UNIT: 75
+
+    BRICKS:
+      MATERIAL: BRICKS
+      DISPLAY-NAME: "&fBricks"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    GLASS:
+      MATERIAL: GLASS
+      DISPLAY-NAME: "&fGlass"
+      SLOT: 15
+      PRICE-PER-UNIT: 75
+
+    OBSIDIAN:
+      MATERIAL: OBSIDIAN
+      DISPLAY-NAME: "&5Obsidian"
+      SLOT: 16
+      PRICE-PER-UNIT: 90
+
+    QUARTZ_BLOCK:
+      MATERIAL: QUARTZ_BLOCK
+      DISPLAY-NAME: "&fQuartz Block"
+      SLOT: 19
+      PRICE-PER-UNIT: 75
+
+    SANDSTONE:
+      MATERIAL: SANDSTONE
+      DISPLAY-NAME: "&eSandstone"
+      SLOT: 20
+      PRICE-PER-UNIT: 75
+
+    PRISMARINE:
+      MATERIAL: PRISMARINE
+      DISPLAY-NAME: "&3Prismarine"
+      SLOT: 21
+      PRICE-PER-UNIT: 75
+
+    BLACKSTONE:
+      MATERIAL: BLACKSTONE
+      DISPLAY-NAME: "&8Blackstone"
+      SLOT: 22
+      PRICE-PER-UNIT: 75
+
+    END_STONE:
+      MATERIAL: END_STONE
+      DISPLAY-NAME: "&eEnd Stone"
+      SLOT: 23
+      PRICE-PER-UNIT: 75
+
+    MOSS_BLOCK:
+      MATERIAL: MOSS_BLOCK
+      DISPLAY-NAME: "&aMoss Block"
+      SLOT: 24
+      PRICE-PER-UNIT: 75
+
+    AMETHYST_BLOCK:
+      MATERIAL: AMETHYST_BLOCK
+      DISPLAY-NAME: "&dAmethyst Block"
+      SLOT: 25
+      PRICE-PER-UNIT: 75
+
+# ==================================================
+# COLORED BLOCKS
+# ==================================================
+
+COLORED-MENU:
+  TITLE: "&8Colored Blocks"
+  SIZE: 54
+  CURRENCY: MONEY
+  ITEMS:
+    WHITE_CONCRETE:
+      MATERIAL: WHITE_CONCRETE
+      DISPLAY-NAME: "&fWhite Concrete"
+      SLOT: 0
+      PRICE-PER-UNIT: 75
+
+    ORANGE_CONCRETE:
+      MATERIAL: ORANGE_CONCRETE
+      DISPLAY-NAME: "&6Orange Concrete"
+      SLOT: 1
+      PRICE-PER-UNIT: 75
+
+    MAGENTA_CONCRETE:
+      MATERIAL: MAGENTA_CONCRETE
+      DISPLAY-NAME: "&dMagenta Concrete"
+      SLOT: 2
+      PRICE-PER-UNIT: 75
+
+    LIGHT_BLUE_CONCRETE:
+      MATERIAL: LIGHT_BLUE_CONCRETE
+      DISPLAY-NAME: "&bLight Blue Concrete"
+      SLOT: 3
+      PRICE-PER-UNIT: 75
+
+    YELLOW_CONCRETE:
+      MATERIAL: YELLOW_CONCRETE
+      DISPLAY-NAME: "&eYellow Concrete"
+      SLOT: 4
+      PRICE-PER-UNIT: 75
+
+    LIME_CONCRETE:
+      MATERIAL: LIME_CONCRETE
+      DISPLAY-NAME: "&aLime Concrete"
+      SLOT: 5
+      PRICE-PER-UNIT: 75
+
+    PINK_CONCRETE:
+      MATERIAL: PINK_CONCRETE
+      DISPLAY-NAME: "&dPink Concrete"
+      SLOT: 6
+      PRICE-PER-UNIT: 75
+
+    GRAY_CONCRETE:
+      MATERIAL: GRAY_CONCRETE
+      DISPLAY-NAME: "&7Gray Concrete"
+      SLOT: 7
+      PRICE-PER-UNIT: 75
+
+    LIGHT_GRAY_CONCRETE:
+      MATERIAL: LIGHT_GRAY_CONCRETE
+      DISPLAY-NAME: "&7Light Gray Concrete"
+      SLOT: 8
+      PRICE-PER-UNIT: 75
+
+    CYAN_CONCRETE:
+      MATERIAL: CYAN_CONCRETE
+      DISPLAY-NAME: "&3Cyan Concrete"
+      SLOT: 9
+      PRICE-PER-UNIT: 75
+
+    PURPLE_CONCRETE:
+      MATERIAL: PURPLE_CONCRETE
+      DISPLAY-NAME: "&5Purple Concrete"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
+
+    BLUE_CONCRETE:
+      MATERIAL: BLUE_CONCRETE
+      DISPLAY-NAME: "&9Blue Concrete"
+      SLOT: 11
+      PRICE-PER-UNIT: 75
+
+    BROWN_CONCRETE:
+      MATERIAL: BROWN_CONCRETE
+      DISPLAY-NAME: "&6Brown Concrete"
+      SLOT: 12
+      PRICE-PER-UNIT: 75
+
+    GREEN_CONCRETE:
+      MATERIAL: GREEN_CONCRETE
+      DISPLAY-NAME: "&2Green Concrete"
+      SLOT: 13
+      PRICE-PER-UNIT: 75
+
+    RED_CONCRETE:
+      MATERIAL: RED_CONCRETE
+      DISPLAY-NAME: "&cRed Concrete"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    BLACK_CONCRETE:
+      MATERIAL: BLACK_CONCRETE
+      DISPLAY-NAME: "&8Black Concrete"
+      SLOT: 15
+      PRICE-PER-UNIT: 75
+
+    ALL_WOOL:
+      MATERIAL: WHITE_WOOL
+      DISPLAY-NAME: "&fAll Wool Colors"
+      SLOT: 16
+      PRICE-PER-UNIT: 75
+
+    ALL_TERRACOTTA:
+      MATERIAL: TERRACOTTA
+      DISPLAY-NAME: "&6Terracotta"
+      SLOT: 17
+      PRICE-PER-UNIT: 75
+
+    ALL_STAINED_GLASS:
+      MATERIAL: WHITE_STAINED_GLASS
+      DISPLAY-NAME: "&fStained Glass"
+      SLOT: 18
+      PRICE-PER-UNIT: 75
+
+# ==================================================
+# REDSTONE
+# ==================================================
+
+REDSTONE-MENU:
+  TITLE: "&8Redstone Shop"
+  SIZE: 54
+  CURRENCY: MONEY
+  ITEMS:
+    REDSTONE:
+      MATERIAL: REDSTONE
+      DISPLAY-NAME: "&cRedstone Dust"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
+
+    PISTON:
+      MATERIAL: PISTON
+      DISPLAY-NAME: "&fPiston"
+      SLOT: 11
+      PRICE-PER-UNIT: 75
+
+    STICKY_PISTON:
+      MATERIAL: STICKY_PISTON
+      DISPLAY-NAME: "&aSticky Piston"
+      SLOT: 12
+      PRICE-PER-UNIT: 75
+
+    OBSERVER:
+      MATERIAL: OBSERVER
+      DISPLAY-NAME: "&fObserver"
+      SLOT: 13
+      PRICE-PER-UNIT: 75
+
+    DISPENSER:
+      MATERIAL: DISPENSER
+      DISPLAY-NAME: "&fDispenser"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    DROPPER:
+      MATERIAL: DROPPER
+      DISPLAY-NAME: "&fDropper"
+      SLOT: 15
+      PRICE-PER-UNIT: 75
+
+    HOPPER:
+      MATERIAL: HOPPER
+      DISPLAY-NAME: "&fHopper"
+      SLOT: 16
+      PRICE-PER-UNIT: 75
+
+    REPEATER:
+      MATERIAL: REPEATER
+      DISPLAY-NAME: "&fRepeater"
+      SLOT: 19
+      PRICE-PER-UNIT: 75
+
+    COMPARATOR:
+      MATERIAL: COMPARATOR
+      DISPLAY-NAME: "&fComparator"
+      SLOT: 20
+      PRICE-PER-UNIT: 75
+
+    REDSTONE_TORCH:
+      MATERIAL: REDSTONE_TORCH
+      DISPLAY-NAME: "&cRedstone Torch"
+      SLOT: 21
+      PRICE-PER-UNIT: 75
+
+    LEVER:
+      MATERIAL: LEVER
+      DISPLAY-NAME: "&fLever"
+      SLOT: 22
+      PRICE-PER-UNIT: 75
+
+    TARGET:
+      MATERIAL: TARGET
+      DISPLAY-NAME: "&fTarget"
+      SLOT: 23
+      PRICE-PER-UNIT: 75
+
+# ==================================================
+# FOOD
+# ==================================================
+
+FOOD-MENU:
+  TITLE: "&8Food Shop"
+  SIZE: 54
+  CURRENCY: MONEY
+  ITEMS:
+    COOKED_BEEF:
+      MATERIAL: COOKED_BEEF
+      DISPLAY-NAME: "&6Steak"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
+
+    COOKED_CHICKEN:
+      MATERIAL: COOKED_CHICKEN
+      DISPLAY-NAME: "&fCooked Chicken"
+      SLOT: 11
+      PRICE-PER-UNIT: 75
+
+    COOKED_PORKCHOP:
+      MATERIAL: COOKED_PORKCHOP
+      DISPLAY-NAME: "&fCooked Porkchop"
+      SLOT: 12
+      PRICE-PER-UNIT: 75
+
+    COOKED_MUTTON:
+      MATERIAL: COOKED_MUTTON
+      DISPLAY-NAME: "&fCooked Mutton"
+      SLOT: 13
+      PRICE-PER-UNIT: 75
+
+    BREAD:
+      MATERIAL: BREAD
+      DISPLAY-NAME: "&6Bread"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    GOLDEN_APPLE:
+      MATERIAL: GOLDEN_APPLE
+      DISPLAY-NAME: "&6Golden Apple"
+      SLOT: 15
+      PRICE-PER-UNIT: 90
+
+    GOLDEN_CARROT:
+      MATERIAL: GOLDEN_CARROT
+      DISPLAY-NAME: "&6Golden Carrot"
+      SLOT: 16
+      PRICE-PER-UNIT: 90
+
+    CARROT:
+      MATERIAL: CARROT
+      DISPLAY-NAME: "&6Carrot"
+      SLOT: 19
+      PRICE-PER-UNIT: 75
+
+    POTATO:
+      MATERIAL: POTATO
+      DISPLAY-NAME: "&6Potato"
+      SLOT: 20
+      PRICE-PER-UNIT: 75
+
+    APPLE:
+      MATERIAL: APPLE
+      DISPLAY-NAME: "&cApple"
+      SLOT: 21
+      PRICE-PER-UNIT: 75
+
+    COOKIE:
+      MATERIAL: COOKIE
+      DISPLAY-NAME: "&6Cookie"
+      SLOT: 22
+      PRICE-PER-UNIT: 75
+
+    MELON_SLICE:
+      MATERIAL: MELON_SLICE
+      DISPLAY-NAME: "&aMelon"
+      SLOT: 23
+      PRICE-PER-UNIT: 75
+
+# ==================================================
+# NETHER
+# ==================================================
+
+NETHER-MENU:
+  TITLE: "&8Nether Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  ITEMS:
+    GLOWSTONE:
+      MATERIAL: GLOWSTONE
+      DISPLAY-NAME: "&eGlowstone"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
+
+    GLOWSTONE_DUST:
+      MATERIAL: GLOWSTONE_DUST
+      DISPLAY-NAME: "&eGlowstone Dust"
+      SLOT: 11
+      PRICE-PER-UNIT: 75
+
+    NETHER_WART:
+      MATERIAL: NETHER_WART
+      DISPLAY-NAME: "&cNether Wart"
+      SLOT: 12
+      PRICE-PER-UNIT: 75
+
+    BLAZE_ROD:
+      MATERIAL: BLAZE_ROD
+      DISPLAY-NAME: "&6Blaze Rod"
+      SLOT: 13
+      PRICE-PER-UNIT: 75
+
+    SOUL_SAND:
+      MATERIAL: SOUL_SAND
+      DISPLAY-NAME: "&7Soul Sand"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    MAGMA_BLOCK:
+      MATERIAL: MAGMA_BLOCK
+      DISPLAY-NAME: "&cMagma Block"
+      SLOT: 15
+      PRICE-PER-UNIT: 75
+
+# ==================================================
+# END
+# ==================================================
+
+END-MENU:
+  TITLE: "&8End Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  ITEMS:
+    ENDER_CHEST:
+      MATERIAL: ENDER_CHEST
+      DISPLAY-NAME: "&5Ender Chest"
+      SLOT: 10
+      PRICE-PER-UNIT: 85
+
+    ENDER_PEARL:
+      MATERIAL: ENDER_PEARL
+      DISPLAY-NAME: "&3Ender Pearl"
+      SLOT: 11
+      PRICE-PER-UNIT: 85
+
+    END_CRYSTAL:
+      MATERIAL: END_CRYSTAL
+      DISPLAY-NAME: "&dEnd Crystal"
+      SLOT: 12
+      PRICE-PER-UNIT: 90
+
+    SHULKER_SHELL:
+      MATERIAL: SHULKER_SHELL
+      DISPLAY-NAME: "&5Shulker Shell"
+      SLOT: 13
+      PRICE-PER-UNIT: 75
+
+    CHORUS_FRUIT:
+      MATERIAL: CHORUS_FRUIT
+      DISPLAY-NAME: "&dChorus Fruit"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+# ==================================================
+# GEAR / UTILITY
+# ==================================================
+
+GEAR-MENU:
+  TITLE: "&8PvP & Gear"
+  SIZE: 54
+  CURRENCY: MONEY
+  ITEMS:
+    RESPAWN_ANCHOR:
+      MATERIAL: RESPAWN_ANCHOR
+      DISPLAY-NAME: "&5Respawn Anchor"
+      SLOT: 10
+      PRICE-PER-UNIT: 95
+      MAX-QUANTITY: 16
+
+    WIND_CHARGE:
+      MATERIAL: WIND_CHARGE
+      DISPLAY-NAME: "&bWind Charge"
+      SLOT: 11
+      PRICE-PER-UNIT: 75
+      MAX-QUANTITY: 32
+
+    WATER_BUCKET:
+      MATERIAL: WATER_BUCKET
+      DISPLAY-NAME: "&9Water Bucket"
+      SLOT: 12
+      PRICE-PER-UNIT: 60
+      MAX-QUANTITY: 1
+
+    FIREWORK_ROCKET:
+      MATERIAL: FIREWORK_ROCKET
+      DISPLAY-NAME: "&fFirework Rocket"
+      SLOT: 13
+      PRICE-PER-UNIT: 70
+
+    TOTEM_OF_UNDYING:
+      MATERIAL: TOTEM_OF_UNDYING
+      DISPLAY-NAME: "&eTotem of Undying"
+      SLOT: 14
+      PRICE-PER-UNIT: 90
+
+    SPLASH_POTION:
+      MATERIAL: SPLASH_POTION
+      DISPLAY-NAME: "&dSplash Potion (3m)"
+      SLOT: 15
+      PRICE-PER-UNIT: 90
+      MIN-QUANTITY: 1
+      MAX-QUANTITY: 1
+      POTION-EFFECTS:
+        - "SPEED:1:3600"
+      POTION-COLOR: "DDA0DD"
