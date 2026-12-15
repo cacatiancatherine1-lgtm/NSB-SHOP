@@ -1,1 +1,26 @@
+items:
+  ACACIA_BOAT:
+    name: "&fAcacia Boat"
+    price: 80000
+    max-per-purchase: 1
+  OBSIDIAN:
+    name: "&fObsidian"
+    price: 1500
+    max-per-purchase: 64
+  TOTEM_OF_UNDYING:
+    name: "&eTotem of Undying"
+    price: 50000
+    max-per-purchase: 1
+  GOLDEN_APPLE:
+    name: "&bGolden Apple"
+    price: 5000
+    max-per-purchase: 64
+  ENDER_PEARL:
+    name: "&3Ender Pearl"
+    price: 500
+    max-per-purchase: 16
+  EXPERIENCE_BOTTLE:
+    name: "&aBottle o' Enchanting"
+    price: 1000
+    max-per-purchase: 64
 
