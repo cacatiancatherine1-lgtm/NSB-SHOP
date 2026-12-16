@@ -40,7 +40,7 @@ public class QuickBuyGUI implements Listener {
 
     public static void open(QuickBuyPlugin plugin, Player player, boolean editMode) {
         QuickBuyHolder holder = new QuickBuyHolder(editMode);
-        Component title = LEGACY.deserialize(editMode ? "&8Quick Buy &8(Edit Mode)" : "&8Quick Buy")
+        Component title = LEGACY.deserialize(editMode ? "&8Quick Buy &7(Edit)" : "&8Quick Buy")
                 .decoration(TextDecoration.ITALIC, false);
         Inventory inv = Bukkit.createInventory(holder, 54, title);
         holder.setInventory(inv);
@@ -49,7 +49,7 @@ public class QuickBuyGUI implements Listener {
         NamespacedKey entryKey = new NamespacedKey(plugin, "quickbuy_entry");
         Map<Integer, String> layout = plugin.getDataManager().getPlayerLayout(player.getUniqueId());
 
-        // Populate Quick Buy slots (0-44)
+        // Quick Buy slots (0-44)
         for (int slot = 0; slot < 45; slot++) {
             String rawEntry = layout.get(slot);
             if (rawEntry == null || rawEntry.isEmpty()) {
@@ -103,8 +103,8 @@ public class QuickBuyGUI implements Listener {
             inv.setItem(slot, stack);
         }
 
-        // Fill bottom navigation row (45-53)
-        ItemStack filler = createPane(Material.BLACK_STAINED_GLASS_PANE, " ");
+        // Bottom bar (45-53) matching Quick Buy reference layout
+        ItemStack filler = createPane(Material.LIGHT_GRAY_STAINED_GLASS_PANE, " ");
         for (int i = 45; i < 54; i++) {
             inv.setItem(i, filler);
         }
@@ -112,7 +112,7 @@ public class QuickBuyGUI implements Listener {
         inv.setItem(46, createUtilityButton(
                 Material.HOPPER,
                 "&aSell Items",
-                List.of("&7Sell items from your inventory"),
+                List.of("&7Sell items from inventory"),
                 actionKey,
                 "SELL_ITEMS"
         ));
@@ -120,7 +120,7 @@ public class QuickBuyGUI implements Listener {
         inv.setItem(47, createUtilityButton(
                 Material.ENDER_CHEST,
                 "&5Ender Chest",
-                List.of("&7Open your Ender Chest"),
+                List.of("&7Open Ender Chest"),
                 actionKey,
                 "ENDER_CHEST"
         ));
@@ -128,15 +128,15 @@ public class QuickBuyGUI implements Listener {
         inv.setItem(48, createUtilityButton(
                 Material.ANVIL,
                 "&bAuction House",
-                List.of("&7Browse player auctions"),
+                List.of("&7Open Auction House"),
                 actionKey,
                 "AUCTION_HOUSE"
         ));
 
         inv.setItem(49, createUtilityButton(
                 Material.OAK_SIGN,
-                "&eSearch Shop",
-                List.of("&7Search for any shop item"),
+                "&eChoose Item",
+                List.of("&7Open item dialog & search"),
                 actionKey,
                 "SEARCH_ITEM"
         ));
@@ -144,17 +144,16 @@ public class QuickBuyGUI implements Listener {
         inv.setItem(50, createUtilityButton(
                 Material.CHEST,
                 "&6Shop Categories",
-                List.of("&7Browse all shop categories"),
+                List.of("&7Browse shop categories"),
                 actionKey,
                 "CATEGORIES"
         ));
 
         inv.setItem(52, createUtilityButton(
                 Material.DEBUG_STICK,
-                editMode ? "&aEdit Mode: &lON" : "&cEdit Mode: &lOFF",
+                editMode ? "&aEdit Mode: ON" : "&cEdit Mode: OFF",
                 List.of(
-                        editMode ? "&7Click to finish editing" : "&7Click to customize Quick Buy slots",
-                        "&8Assign up to 45 favorite items"
+                        editMode ? "&7Click to exit Edit Mode" : "&7Click to edit Quick Buy slots"
                 ),
                 actionKey,
                 "TOGGLE_EDIT"
@@ -206,7 +205,7 @@ public class QuickBuyGUI implements Listener {
                         Map<Integer, String> layout = plugin.getDataManager().getPlayerLayout(player.getUniqueId());
                         layout.remove(slot);
                         plugin.getDataManager().setPlayerLayout(player.getUniqueId(), layout);
-                        player.sendMessage(LEGACY.deserialize("&cRemoved item from Quick Buy slot &e" + slot + "&c."));
+                        player.sendMessage(LEGACY.deserialize("&cRemoved item from slot &e" + slot + "&c."));
                         open(plugin, player, true);
                     } else {
                         ItemDialogMenu.open(plugin, player, slot, "");
@@ -223,7 +222,7 @@ public class QuickBuyGUI implements Listener {
             case "SEARCH_ITEM" -> {
                 int firstEmpty = findFirstEmptySlot(player.getUniqueId());
                 if (firstEmpty == -1) {
-                    player.sendMessage(LEGACY.deserialize("&cYour Quick Buy slots (0-44) are full! Remove an item in Edit Mode first."));
+                    player.sendMessage(LEGACY.deserialize("&cQuick Buy slots (0-44) are full."));
                 } else {
                     ItemDialogMenu.open(plugin, player, firstEmpty, "");
                 }
@@ -243,7 +242,7 @@ public class QuickBuyGUI implements Listener {
 
             case "CATEGORIES" -> {
                 player.closeInventory();
-                player.sendMessage(LEGACY.deserialize("&eUse Edit Mode (Debug Stick) to add items from any category into your Quick Buy!"));
+                player.sendMessage(LEGACY.deserialize("&eEnable Edit Mode (Debug Stick) to add items into Quick Buy."));
             }
         }
     }
@@ -299,7 +298,7 @@ public class QuickBuyGUI implements Listener {
         if (meta != null) {
             meta.displayName(LEGACY.deserialize("&7Empty Quick Buy Slot").decoration(TextDecoration.ITALIC, false));
             meta.lore(List.of(
-                    LEGACY.deserialize("&eClick to assign an item").decoration(TextDecoration.ITALIC, false)
+                    LEGACY.deserialize("&eClick to choose item").decoration(TextDecoration.ITALIC, false)
             ));
             meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, "EMPTY_SLOT");
             pane.setItemMeta(meta);
@@ -357,8 +356,7 @@ public class QuickBuyGUI implements Listener {
     }
 
     private static String getItemDisplayName(ShopItem item) {
-        Material mat = getItemMaterial(item);
-        Object val = invokeOrField(item, List.of("getDisplayName", "getName", "displayName", "name"), mat.name());
+        Object val = invokeOrField(item, List.of("getDisplayName", "getName", "displayName", "name"), getItemMaterial(item).name());
         return String.valueOf(val);
     }
 
@@ -438,4 +436,4 @@ public class QuickBuyGUI implements Listener {
             this.inventory = inventory;
         }
     }
-    }
+}
