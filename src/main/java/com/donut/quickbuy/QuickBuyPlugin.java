@@ -19,7 +19,7 @@ public class QuickBuyPlugin extends JavaPlugin {
         saveDefaultConfig();
 
         this.dataManager = new DataManager(this);
-        this.dataManager.loadAll();
+        invokeDataLoad(this.dataManager);
 
         this.economyManager = initEconomyManager();
 
@@ -41,10 +41,13 @@ public class QuickBuyPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (this.dataManager != null) {
-            try {
-                Method saveMethod = this.dataManager.getClass().getMethod("saveAll");
-                saveMethod.invoke(this.dataManager);
-            } catch (Exception ignored) {
+            for (String methodName : new String[]{"saveAll", "save", "savePlayerData"}) {
+                try {
+                    Method m = this.dataManager.getClass().getMethod(methodName);
+                    m.invoke(this.dataManager);
+                    break;
+                } catch (Exception ignored) {
+                }
             }
         }
         getLogger().info("QuickBuy plugin disabled.");
@@ -56,6 +59,18 @@ public class QuickBuyPlugin extends JavaPlugin {
 
     public EconomyBridge getEconomyManager() {
         return new EconomyBridge(this.economyManager);
+    }
+
+    private void invokeDataLoad(DataManager manager) {
+        if (manager == null) return;
+        for (String methodName : new String[]{"loadAll", "load", "reload", "loadConfig", "init"}) {
+            try {
+                Method m = manager.getClass().getMethod(methodName);
+                m.invoke(manager);
+                return;
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private Object initEconomyManager() {
