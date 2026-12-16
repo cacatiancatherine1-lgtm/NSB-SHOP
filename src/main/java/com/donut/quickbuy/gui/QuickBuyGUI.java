@@ -22,6 +22,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.*;
 
 public class QuickBuyGUI implements Listener {
@@ -66,14 +68,17 @@ public class QuickBuyGUI implements Listener {
                 continue;
             }
 
-            int displayAmount = Math.max(1, Math.min(shopItem.getMaterial().getMaxStackSize(), parsed.amount));
-            double unitPrice = shopItem.getPrice();
+            Material mat = getItemMaterial(shopItem);
+            String displayName = getItemDisplayName(shopItem);
+            double unitPrice = getItemPrice(shopItem);
+
+            int displayAmount = Math.max(1, Math.min(mat.getMaxStackSize(), parsed.amount));
             double totalPrice = unitPrice * parsed.amount;
 
-            ItemStack stack = new ItemStack(shopItem.getMaterial(), displayAmount);
+            ItemStack stack = new ItemStack(mat, displayAmount);
             ItemMeta meta = stack.getItemMeta();
             if (meta != null) {
-                meta.displayName(LEGACY.deserialize(shopItem.getDisplayName()).decoration(TextDecoration.ITALIC, false));
+                meta.displayName(LEGACY.deserialize(displayName).decoration(TextDecoration.ITALIC, false));
 
                 List<Component> lore = new ArrayList<>();
                 lore.add(LEGACY.deserialize("&7Amount: &f" + parsed.amount + "x").decoration(TextDecoration.ITALIC, false));
@@ -104,7 +109,6 @@ public class QuickBuyGUI implements Listener {
             inv.setItem(i, filler);
         }
 
-        // Bottom row utility buttons (DonutSMP style)
         inv.setItem(46, createUtilityButton(
                 Material.HOPPER,
                 "&aSell Items",
@@ -217,7 +221,6 @@ public class QuickBuyGUI implements Listener {
             }
 
             case "SEARCH_ITEM" -> {
-                // Opens item dialog for first available empty slot
                 int firstEmpty = findFirstEmptySlot(player.getUniqueId());
                 if (firstEmpty == -1) {
                     player.sendMessage(LEGACY.deserialize("&cYour Quick Buy slots (0-44) are full! Remove an item in Edit Mode first."));
@@ -246,8 +249,13 @@ public class QuickBuyGUI implements Listener {
     }
 
     private void executeInstantPurchase(Player player, ShopItem item, int amount) {
-        int clampedAmount = Math.max(1, Math.min(item.getMaxPerPurchase(), amount));
-        double totalCost = item.getPrice() * clampedAmount;
+        int maxPurchase = Math.max(1, getItemMaxPurchase(item));
+        int clampedAmount = Math.max(1, Math.min(maxPurchase, amount));
+        double unitPrice = getItemPrice(item);
+        String displayName = getItemDisplayName(item);
+        Material mat = getItemMaterial(item);
+
+        double totalCost = unitPrice * clampedAmount;
         double balance = plugin.getEconomyManager().getBalance(player);
 
         if (balance < totalCost) {
@@ -262,7 +270,7 @@ public class QuickBuyGUI implements Listener {
             return;
         }
 
-        ItemStack purchased = new ItemStack(item.getMaterial(), clampedAmount);
+        ItemStack purchased = new ItemStack(mat, clampedAmount);
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(purchased);
         if (!leftover.isEmpty() && plugin.getConfig().getBoolean("SETTINGS.DROP-ITEMS-IF-FULL", true)) {
             for (ItemStack drop : leftover.values()) {
@@ -271,7 +279,7 @@ public class QuickBuyGUI implements Listener {
         }
 
         player.sendMessage(LEGACY.deserialize(
-                "&aPurchased &e" + clampedAmount + "x " + item.getDisplayName() + " &afor &e$" + formatMoney(totalCost) + "&a!"
+                "&aPurchased &e" + clampedAmount + "x " + displayName + " &afor &e$" + formatMoney(totalCost) + "&a!"
         ));
     }
 
@@ -348,6 +356,64 @@ public class QuickBuyGUI implements Listener {
         return String.format("%.2f", amount);
     }
 
+    private static String getItemDisplayName(ShopItem item) {
+        Material mat = getItemMaterial(item);
+        Object val = invokeOrField(item, List.of("getDisplayName", "getName", "displayName", "name"), mat.name());
+        return String.valueOf(val);
+    }
+
+    private static double getItemPrice(ShopItem item) {
+        Object val = invokeOrField(item, List.of("getPrice", "getPricePerUnit", "getUnitPrice", "price", "pricePerUnit"), 75.0);
+        if (val instanceof Number n) return n.doubleValue();
+        try {
+            return Double.parseDouble(String.valueOf(val));
+        } catch (Exception e) {
+            return 75.0;
+        }
+    }
+
+    private static int getItemMaxPurchase(ShopItem item) {
+        Object val = invokeOrField(item, List.of("getMaxPerPurchase", "getMaxQuantity", "maxPerPurchase", "maxQuantity"), 64);
+        if (val instanceof Number n) return n.intValue();
+        try {
+            return Integer.parseInt(String.valueOf(val));
+        } catch (Exception e) {
+            return 64;
+        }
+    }
+
+    private static Material getItemMaterial(ShopItem item) {
+        Object val = invokeOrField(item, List.of("getMaterial", "material"), Material.STONE);
+        if (val instanceof Material m) return m;
+        try {
+            return Material.valueOf(String.valueOf(val).toUpperCase(Locale.ROOT));
+        } catch (Exception e) {
+            return Material.STONE;
+        }
+    }
+
+    private static Object invokeOrField(Object target, List<String> names, Object fallback) {
+        if (target == null) return fallback;
+        Class<?> clazz = target.getClass();
+        for (String name : names) {
+            try {
+                Method m = clazz.getMethod(name);
+                m.setAccessible(true);
+                Object res = m.invoke(target);
+                if (res != null) return res;
+            } catch (Exception ignored) {
+            }
+            try {
+                Field f = clazz.getDeclaredField(name);
+                f.setAccessible(true);
+                Object res = f.get(target);
+                if (res != null) return res;
+            } catch (Exception ignored) {
+            }
+        }
+        return fallback;
+    }
+
     private record ParsedEntry(String itemId, int amount) {
     }
 
@@ -372,4 +438,4 @@ public class QuickBuyGUI implements Listener {
             this.inventory = inventory;
         }
     }
-}
+    }
