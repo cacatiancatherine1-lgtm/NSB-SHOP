@@ -6,6 +6,16 @@ import com.donut.quickbuy.model.ShopItem;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.event.ClickCallback;
+import net.kyori.adventure.audience.Audience;
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.dialog.DialogResponseView;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -24,10 +34,8 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 public final class ItemDialogMenu implements Listener {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
@@ -67,138 +75,86 @@ public final class ItemDialogMenu implements Listener {
     private static boolean tryShowDialog(QuickBuyPlugin plugin, Player player, int targetSlot,
                                          String cleanFilter, List<ShopItem> filteredItems) {
         try {
-            Class<?> dialogClass = Class.forName("io.papermc.paper.dialog.Dialog");
-            Class<?> dialogBaseClass = Class.forName("io.papermc.paper.registry.data.dialog.DialogBase");
-            Class<?> dialogTypeClass = Class.forName("io.papermc.paper.registry.data.dialog.type.DialogType");
-            Class<?> dialogBodyClass = Class.forName("io.papermc.paper.registry.data.dialog.body.DialogBody");
-            Class<?> dialogInputClass = Class.forName("io.papermc.paper.registry.data.dialog.input.DialogInput");
-            Class<?> actionButtonClass = Class.forName("io.papermc.paper.registry.data.dialog.ActionButton");
-            Class<?> dialogActionClass = Class.forName("io.papermc.paper.registry.data.dialog.action.DialogAction");
-            Class<?> responseViewClass = Class.forName("io.papermc.paper.dialog.DialogResponseView");
-            Class<?> callbackClass = Class.forName("io.papermc.paper.registry.data.dialog.action.DialogAction$CustomClickCallback");
-            Class<?> optionsClass = Class.forName("net.kyori.adventure.text.event.ClickCallback$Options");
-
-            Method itemBodyMethod = dialogBodyClass.getMethod(
-                    "item", ItemStack.class, Component.class, boolean.class, boolean.class, int.class, int.class);
-            List<Object> bodyList = new ArrayList<>();
+            List<DialogBody> body = new ArrayList<>();
             for (ShopItem item : filteredItems) {
-                Material mat = getItemMaterial(item);
-                String name = getItemDisplayName(item);
-                double price = getItemPrice(item);
-                int maxPurchase = getItemMaxPurchase(item);
-
-                Component label = Component.text()
-                        .append(LEGACY.deserialize(name).decoration(TextDecoration.ITALIC, false))
-                        .append(Component.text(" - $" + formatMoney(price) + " (Max: " + maxPurchase + ")")
-                                .color(NamedTextColor.GREEN))
-                        .build();
-                bodyList.add(itemBodyMethod.invoke(null, new ItemStack(mat, 1), label, true, false, 16, 16));
+                body.add(DialogBody.item(
+                        new ItemStack(getItemMaterial(item), 1),
+                        LEGACY.deserialize(getItemDisplayName(item))
+                                .decoration(TextDecoration.ITALIC, false),
+                        true, false, 16, 16
+                ));
             }
 
-            Method textInputMethod = dialogInputClass.getMethod("text", String.class, Component.class);
-            Object textBuilder = textInputMethod.invoke(null, "search",
-                    Component.text("Search").color(NamedTextColor.WHITE));
-            textBuilder = textBuilder.getClass().getMethod("initial", String.class).invoke(textBuilder, cleanFilter);
-            textBuilder = textBuilder.getClass().getMethod("maxLength", int.class).invoke(textBuilder, 32);
-            Object searchInput = textBuilder.getClass().getMethod("build").invoke(textBuilder);
+            DialogInput searchInput = DialogInput.text(
+                    "search", Component.text("Search").color(NamedTextColor.WHITE)
+            ).initial(cleanFilter).maxLength(32).build();
 
-            Object optionsBuilder = optionsClass.getMethod("builder").invoke(null);
-            optionsBuilder = optionsBuilder.getClass().getMethod("uses", int.class).invoke(optionsBuilder, 1);
-            Object callbackOptions = optionsBuilder.getClass().getMethod("build").invoke(optionsBuilder);
+            ClickCallback.Options callbackOptions = ClickCallback.Options.builder()
+                    .uses(1)
+                    .build();
 
-            Method customClickMethod = dialogActionClass.getMethod("customClick", callbackClass, optionsClass);
-            Method buttonCreateMethod = actionButtonClass.getMethod(
-                    "create", Component.class, Component.class, int.class, dialogActionClass);
-
-            List<Object> actions = new ArrayList<>();
-
-            Object searchCallback = Proxy.newProxyInstance(
-                    callbackClass.getClassLoader(),
-                    new Class<?>[]{callbackClass},
-                    (proxy, method, args) -> {
-                        if (args != null && args.length >= 2 && args[1] instanceof Player targetPlayer) {
-                            String query = "";
-                            if (args[0] != null) {
-                                Method getText = responseViewClass.getMethod("getText", String.class);
-                                Object txt = getText.invoke(args[0], "search");
-                                if (txt != null) query = String.valueOf(txt);
-                            }
-                            final String finalQuery = query;
-                            plugin.getServer().getScheduler().runTask(plugin, () ->
-                                    open(plugin, targetPlayer, targetSlot, finalQuery));
-                        }
-                        return null;
-                    });
-            Object searchAction = customClickMethod.invoke(null, searchCallback, callbackOptions);
-            actions.add(buttonCreateMethod.invoke(null,
+            ActionButton searchButton = ActionButton.create(
                     Component.text("Search").color(NamedTextColor.WHITE),
                     Component.text("Filter items").color(NamedTextColor.GRAY),
-                    110, searchAction));
+                    110,
+                    DialogAction.customClick((DialogResponseView view, Audience audience) -> {
+                        if (!(audience instanceof Player targetPlayer)) return;
+                        String query = view.getText("search");
+                        plugin.getServer().getScheduler().runTask(plugin, () ->
+                                open(plugin, targetPlayer, targetSlot, query == null ? "" : query));
+                    }, callbackOptions)
+            );
+
+            List<ActionButton> actions = new ArrayList<>();
+            actions.add(searchButton);
 
             for (ShopItem item : filteredItems) {
                 String displayName = getItemDisplayName(item);
                 String cleanName = stripColors(displayName);
                 double price = getItemPrice(item);
 
-                Object itemCallback = Proxy.newProxyInstance(
-                        callbackClass.getClassLoader(),
-                        new Class<?>[]{callbackClass},
-                        (proxy, method, args) -> {
-                            if (args != null && args.length >= 2 && args[1] instanceof Player targetPlayer) {
-                                plugin.getServer().getScheduler().runTask(plugin, () ->
-                                        QuantityDialogMenu.open(plugin, targetPlayer, targetSlot, item, true));
-                            }
-                            return null;
-                        });
-                Object itemAction = customClickMethod.invoke(null, itemCallback, callbackOptions);
-                actions.add(buttonCreateMethod.invoke(null,
+                actions.add(ActionButton.create(
                         LEGACY.deserialize(displayName).decoration(TextDecoration.ITALIC, false),
-                        Component.text(cleanName + " - $" + formatMoney(price)).color(NamedTextColor.GRAY),
-                        145, itemAction));
+                        Component.text(cleanName + " - $" + formatMoney(price))
+                                .color(NamedTextColor.GRAY),
+                        145,
+                        DialogAction.customClick((DialogResponseView view, Audience audience) -> {
+                            if (!(audience instanceof Player targetPlayer)) return;
+                            plugin.getServer().getScheduler().runTask(plugin, () ->
+                                    QuantityDialogMenu.open(plugin, targetPlayer, targetSlot, item, true));
+                        }, callbackOptions)
+                ));
             }
 
-            Object cancelCallback = Proxy.newProxyInstance(
-                    callbackClass.getClassLoader(),
-                    new Class<?>[]{callbackClass},
-                    (proxy, method, args) -> {
-                        if (args != null && args.length >= 2 && args[1] instanceof Player targetPlayer) {
-                            plugin.getServer().getScheduler().runTask(plugin, () ->
-                                    QuickBuyGUI.open(plugin, targetPlayer, true));
-                        }
-                        return null;
-                    });
-            Object cancelAction = customClickMethod.invoke(null, cancelCallback, callbackOptions);
-            Object cancelButton = buttonCreateMethod.invoke(null,
+            ActionButton cancelButton = ActionButton.create(
                     Component.text("Cancel").color(NamedTextColor.RED),
                     Component.text("Back to Quick Buy").color(NamedTextColor.GRAY),
-                    140, cancelAction);
+                    140,
+                    DialogAction.customClick((DialogResponseView view, Audience audience) -> {
+                        if (!(audience instanceof Player targetPlayer)) return;
+                        plugin.getServer().getScheduler().runTask(plugin, () ->
+                                QuickBuyGUI.open(plugin, targetPlayer, true));
+                    }, callbackOptions)
+            );
 
-            Object baseBuilder = dialogBaseClass.getMethod("builder", Component.class)
-                    .invoke(null, Component.text("Choose Item").color(NamedTextColor.WHITE));
-            baseBuilder = baseBuilder.getClass().getMethod("canCloseWithEscape", boolean.class).invoke(baseBuilder, true);
-            baseBuilder = baseBuilder.getClass().getMethod("pause", boolean.class).invoke(baseBuilder, false);
-            baseBuilder = baseBuilder.getClass().getMethod("body", List.class).invoke(baseBuilder, bodyList);
-            baseBuilder = baseBuilder.getClass().getMethod("inputs", List.class).invoke(baseBuilder, List.of(searchInput));
-            Object base = baseBuilder.getClass().getMethod("build").invoke(baseBuilder);
+            DialogBase base = DialogBase.builder(
+                            Component.text("Choose Item").color(NamedTextColor.WHITE))
+                    .canCloseWithEscape(true)
+                    .pause(false)
+                    .body(body)
+                    .inputs(List.of(searchInput))
+                    .build();
 
-            Object multiActionType = dialogTypeClass.getMethod("multiAction", List.class, actionButtonClass, int.class)
-                    .invoke(null, actions, cancelButton, 4);
+            Dialog dialog = Dialog.create(builder -> builder.empty()
+                    .base(base)
+                    .type(DialogType.multiAction(actions, cancelButton, 4))
+            );
 
-            Method createMethod = dialogClass.getMethod("create", Consumer.class);
-            Consumer<Object> consumer = factory -> {
-                try {
-                    Object b = factory.getClass().getMethod("empty").invoke(factory);
-                    b = b.getClass().getMethod("base", dialogBaseClass).invoke(b, base);
-                    b.getClass().getMethod("type", dialogTypeClass).invoke(b, multiActionType);
-                } catch (Exception ignored) {
-                }
-            };
-            Object dialog = createMethod.invoke(null, consumer);
-
-            Method showDialog = player.getClass().getMethod("showDialog", dialogClass);
-            showDialog.invoke(player, dialog);
+            player.showDialog(dialog);
             return true;
-        } catch (Throwable ignored) {
+        } catch (Throwable error) {
+            plugin.getLogger().warning("Could not open item dialog; using inventory fallback: "
+                    + error.getClass().getSimpleName() + ": " + error.getMessage());
             return false;
         }
     }
